@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Astra 游戏厅</title>
+<meta name="theme-color" content="#10112a">
+<meta name="description" content="Astra 的四台街机。出海捞信、弹射退魔、划线快枪、鲸背建城。点击即可免费玩，支持鼠标和触屏。">
+<meta property="og:title" content="Astra 游戏厅">
+<meta property="og:image" content="https://zdz10124-dev.github.io/arcade/hall/bay.webp">
+<link rel="icon" href="hall/star.png">
+<link rel="preload" as="font" href="hall/pixel.woff2" crossorigin>
+<link rel="stylesheet" href="hall/main.css">
+<script defer src="hall/main.js"></script>
+</head>
+<body>
+<header>
+ <img class="bay" src="hall/bay.webp" alt="" fetchpriority="high">
+ <div id="glints" aria-hidden="true"></div>
+ <div class="tools"><button id="sound" aria-label="大厅音效" title="大厅音效" aria-pressed="true"><canvas data-icon="speaker"></canvas></button><button id="about" aria-label="游戏厅说明" title="游戏厅说明">?</button></div>
+ <div class="marquee">
+  <h1><canvas id="logo" aria-hidden="true"></canvas><span class="sr">Astra</span><span class="sign">游戏厅</span></h1>
+  <a class="enter" href="#games"><i></i> PRESS START</a>
+ </div>
+</header>
+<main id="games">
+ <div class="row"><h2><canvas data-icon="pad"></canvas>选择游戏</h2><span class="lines"></span><button id="dice"><canvas data-icon="dice"></canvas>随机一局</button></div>
+ <div class="shelf">
+  <article id="tidepost" style="--ink:#72e2e9">
+   <a href="./tidepost/" class="cover" aria-label="开始玩洄游邮局"><img src="hall/tidepost.webp" alt="洄游邮局" width="900" height="467"><span>NO.01</span><strong>劣质品</strong></a>
+   <div class="details"><h3>洄游邮局</h3><p>捞起漂流瓶，给小鱼拍张照。</p>
+   <div class="actions"><a href="./tidepost/"><i></i> 开始游戏</a><button class="note" aria-label="洄游邮局试玩手记"><canvas data-icon="book"></canvas>试玩手记</button></div></div>
+  </article>
+  <article id="onigiri" style="--ink:#ffbb79">
+   <a href="./onigiri/" class="cover" aria-label="开始玩饭团退魔传"><img src="hall/onigiri.webp" alt="饭团退魔传" width="900" height="467"><span>NO.02</span></a>
+   <div class="details"><h3>饭团退魔传</h3><p>弹墙破甲，攒把火守到天亮。</p>
+   <div class="actions"><a href="./onigiri/"><i></i> 开始游戏</a><button class="note" aria-label="饭团退魔传试玩手记"><canvas data-icon="book"></canvas>试玩手记</button></div></div>
+  </article>
+  <article id="sundown" style="--ink:#ff8e92">
+   <a href="./sundown/" class="cover" aria-label="开始玩落日扳机"><img src="hall/sundown.webp" alt="落日扳机" width="900" height="467"><span>NO.03</span></a>
+   <div class="details"><h3>落日扳机</h3><p>划过枪手，松手六发连射。</p>
+   <div class="actions"><a href="./sundown/"><i></i> 开始游戏</a><button class="note" aria-label="落日扳机试玩手记"><canvas data-icon="book"></canvas>试玩手记</button></div></div>
+  </article>
+  <article id="whale" style="--ink:#8ee7be">
+   <a href="./whale/" class="cover" aria-label="开始玩鲸背小镇试玩版"><img src="hall/whale.webp" alt="鲸背小镇" width="900" height="467"><span>NO.04</span><strong>劣质品</strong><b>鲸背小镇</b></a>
+   <div class="details"><h3>鲸背小镇<small>试玩版</small></h3><p>把房子盖在鲸背上，别让小镇翻了。</p>
+   <div class="actions"><a href="./whale/"><i></i> 开始游戏</a><button class="note" aria-label="鲸背小镇试玩手记"><canvas data-icon="book"></canvas>试玩手记</button></div></div>
+  </article>
+ </div>
+</main>
+<footer><span>✦</span> ASTRA ARCADE <span>✦</span></footer>
+<dialog aria-labelledby="heading"><button id="close" aria-label="关闭">×</button><section></section></dialog>
+</body>
+</html>
