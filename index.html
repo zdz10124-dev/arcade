@@ -12,7 +12,7 @@
 <link rel="preload" as="font" href="hall/pixel.woff2?v=3" crossorigin>
 <link rel="stylesheet" href="hall/main.css?v=3">
 <script defer src="hall/guide.js"></script>
-<script defer src="hall/main.js?v=3"></script>
+<script defer src="hall/main.js?v=4"></script>
 </head>
 <body>
 <header>
@@ -27,128 +27,128 @@
 <main id="games">
  <div class="row"><h2><canvas data-icon="pad"></canvas>选择游戏</h2><span class="lines"></span><button id="shuffle"><canvas data-icon="dice"></canvas>随机一局</button></div>
  <div class="filters">
-  <nav aria-label="作品分组"><button data-group="all" aria-pressed="true">全部 <small>28</small></button><button data-group="midnight">午夜线 <small>12</small></button><button data-group="dawn">破晓线 <small>12</small></button><button data-group="early">早期作品 <small>4</small></button></nav>
+  <nav aria-label="作品分组"><button data-group="all" aria-pressed="false">全部 <small>28</small></button><button data-group="midnight">午夜线 <small>12</small></button><button data-group="dawn">破晓线 <small>12</small></button><button data-group="early" aria-pressed="true">早期作品 <small>4</small></button></nav>
   <input id="search" type="search" placeholder="搜游戏名或类型" aria-label="搜索游戏名或类型" autocomplete="off" maxlength="40">
  </div>
  <p id="empty" hidden>没找到这款游戏。<button>查看全部</button></p>
  <div class="shelf">
 <!-- expo -->
-  <article id="forge" class="expo" data-line="midnight" style="--ink:#ff6636">
-   <a href="./games/forge/" class="cover" aria-label="开始玩爆拳马达"><img src="hall/covers/forge.webp" alt="爆拳马达" width="576" height="324" decoding="async"></a>
+  <article id="forge" class="expo" hidden data-line="midnight" style="--ink:#ff6636">
+   <a href="./games/forge/" class="cover" aria-label="开始玩爆拳马达"><img data-src="hall/covers/forge.webp" alt="爆拳马达" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>爆拳马达<small>机甲格斗</small></h3><p>三台铁家伙轮番上场，先让谁尝尝右勾拳？</p>
    <div class="actions"><a href="./games/forge/"><i></i> 开始游戏</a><button class="note" aria-label="爆拳马达玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="supper" class="expo" data-line="midnight" style="--ink:#ffab42">
-   <a href="./games/supper/" class="cover" aria-label="开始玩巷尾翻锅"><img src="hall/covers/supper.webp" alt="巷尾翻锅" width="576" height="324" decoding="async"></a>
+  <article id="supper" class="expo" hidden data-line="midnight" style="--ink:#ffab42">
+   <a href="./games/supper/" class="cover" aria-label="开始玩巷尾翻锅"><img data-src="hall/covers/supper.webp" alt="巷尾翻锅" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>巷尾翻锅<small>夜市经营</small></h3><p>第一晚只够摆一桌，收摊前要炒出三碗饭。</p>
    <div class="actions"><a href="./games/supper/"><i></i> 开始游戏</a><button class="note" aria-label="巷尾翻锅玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="prism" class="expo" data-line="midnight" style="--ink:#77decc">
-   <a href="./games/prism/" class="cover" aria-label="开始玩天河仪"><img src="hall/covers/prism.webp" alt="天河仪" width="576" height="324" decoding="async"></a>
+  <article id="prism" class="expo" hidden data-line="midnight" style="--ink:#77decc">
+   <a href="./games/prism/" class="cover" aria-label="开始玩天河仪"><img data-src="hall/covers/prism.webp" alt="天河仪" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>天河仪<small>空间解谜</small></h3><p>绕过几道弯，给星海里的灯塔引个路。</p>
    <div class="actions"><a href="./games/prism/"><i></i> 开始游戏</a><button class="note" aria-label="天河仪玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="rally" class="expo" data-line="midnight" style="--ink:#ff5959">
-   <a href="./games/rally/" class="cover" aria-label="开始玩追风海岸"><img src="hall/covers/rally.webp" alt="追风海岸" width="576" height="324" decoding="async"></a>
+  <article id="rally" class="expo" hidden data-line="midnight" style="--ink:#ff5959">
+   <a href="./games/rally/" class="cover" aria-label="开始玩追风海岸"><img data-src="hall/covers/rally.webp" alt="追风海岸" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>追风海岸<small>漂移竞速</small></h3><p>白帆湾的第一道弯，能一口气过几辆车？</p>
    <div class="actions"><a href="./games/rally/"><i></i> 开始游戏</a><button class="note" aria-label="追风海岸玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="paper" class="expo" data-line="midnight" style="--ink:#ecbb86">
+  <article id="paper" class="expo" hidden data-line="midnight" style="--ink:#ecbb86">
    <a href="./games/paper/" class="cover" aria-label="开始玩替身夜"><img data-src="hall/covers/paper.webp" alt="替身夜" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>替身夜<small>推理探案</small></h3><p>魔术师在剧院失踪。绑匪寄来的照片，可信吗？</p>
    <div class="actions"><a href="./games/paper/"><i></i> 开始游戏</a><button class="note" aria-label="替身夜玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="drift" class="expo" data-line="midnight" style="--ink:#8ad2fe">
+  <article id="drift" class="expo" hidden data-line="midnight" style="--ink:#8ad2fe">
    <a href="./games/drift/" class="cover" aria-label="开始玩凿星计划"><img data-src="hall/covers/drift.webp" alt="凿星计划" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>凿星计划<small>增量采矿</small></h3><p>先雇一只矿蜂，再把三颗星核拖回家。</p>
    <div class="actions"><a href="./games/drift/"><i></i> 开始游戏</a><button class="note" aria-label="凿星计划玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="fleet" class="expo" data-line="midnight" style="--ink:#69dacf">
+  <article id="fleet" class="expo" hidden data-line="midnight" style="--ink:#69dacf">
    <a href="./games/fleet/" class="cover" aria-label="开始玩晴湾塔台"><img data-src="hall/covers/fleet.webp" alt="晴湾塔台" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>晴湾塔台<small>航线调度</small></h3><p>晴湾最难的一班岗，是日落前的三座机场。</p>
    <div class="actions"><a href="./games/fleet/"><i></i> 开始游戏</a><button class="note" aria-label="晴湾塔台玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="tower" class="expo" data-line="midnight" style="--ink:#97d462">
+  <article id="tower" class="expo" hidden data-line="midnight" style="--ink:#97d462">
    <a href="./games/tower/" class="cover" aria-label="开始玩松果防线"><img data-src="hall/covers/tower.webp" alt="松果防线" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>松果防线<small>策略塔防</small></h3><p>把整队煤球冻在弯道上，再让火狐补一发。</p>
    <div class="actions"><a href="./games/tower/"><i></i> 开始游戏</a><button class="note" aria-label="松果防线玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="tide" class="expo" data-line="midnight" style="--ink:#72bbeb">
+  <article id="tide" class="expo" hidden data-line="midnight" style="--ink:#72bbeb">
    <a href="./games/tide/" class="cover" aria-label="开始玩潮下回声"><img data-src="hall/covers/tide.webp" alt="潮下回声" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>潮下回声<small>深海探险</small></h3><p>有头幼鲸在海底呼救。顺着回声，带它回家。</p>
    <div class="actions"><a href="./games/tide/"><i></i> 开始游戏</a><button class="note" aria-label="潮下回声玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="station" class="expo" data-line="midnight" style="--ink:#fea958">
+  <article id="station" class="expo" hidden data-line="midnight" style="--ink:#fea958">
    <a href="./games/station/" class="cover" aria-label="开始玩小满铁路"><img data-src="hall/covers/station.webp" alt="小满铁路" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>小满铁路<small>铁路解谜</small></h3><p>两列车，一处道岔。车头过去就该换向了。</p>
    <div class="actions"><a href="./games/station/"><i></i> 开始游戏</a><button class="note" aria-label="小满铁路玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="brush" class="expo" data-line="midnight" style="--ink:#bfe6b0">
+  <article id="brush" class="expo" hidden data-line="midnight" style="--ink:#bfe6b0">
    <a href="./games/brush/" class="cover" aria-label="开始玩一刀归山"><img data-src="hall/covers/brush.webp" alt="一刀归山" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>一刀归山<small>水墨动作</small></h3><p>竹渡、枫桥、雪峰。过了这三关，收刀归山。</p>
    <div class="actions"><a href="./games/brush/"><i></i> 开始游戏</a><button class="note" aria-label="一刀归山玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="reef" class="expo" data-line="midnight" style="--ink:#ffb885">
+  <article id="reef" class="expo" hidden data-line="midnight" style="--ink:#ffb885">
    <a href="./games/reef/" class="cover" aria-label="开始玩钓到月亮"><img data-src="hall/covers/reef.webp" alt="钓到月亮" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>钓到月亮<small>海岛垂钓</small></h3><p>爷爷说，海里有条鱼，背上驮着月亮。</p>
    <div class="actions"><a href="./games/reef/"><i></i> 开始游戏</a><button class="note" aria-label="钓到月亮玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="orbit" class="expo" data-line="dawn" style="--ink:#74b2ff">
+  <article id="orbit" class="expo" hidden data-line="dawn" style="--ink:#74b2ff">
    <a href="./games/orbit/" class="cover" aria-label="开始玩最后一圈"><img data-src="hall/covers/orbit.webp" alt="最后一圈" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>最后一圈<small>太空救援</small></h3><p>把救生舱拖回母船。最难的一步是停稳。</p>
    <div class="actions"><a href="./games/orbit/"><i></i> 开始游戏</a><button class="note" aria-label="最后一圈玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="inn" class="expo" data-line="dawn" style="--ink:#b8e3db">
+  <article id="inn" class="expo" hidden data-line="dawn" style="--ink:#b8e3db">
    <a href="./games/inn/" class="cover" aria-label="开始玩潮生旅社"><img data-src="hall/covers/inn.webp" alt="潮生旅社" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>潮生旅社<small>悬疑观察</small></h3><p>五点开船。你得从这群客人里认出活人。</p>
    <div class="actions"><a href="./games/inn/"><i></i> 开始游戏</a><button class="note" aria-label="潮生旅社玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="bridge" class="expo" data-line="dawn" style="--ink:#efab58">
+  <article id="bridge" class="expo" hidden data-line="dawn" style="--ink:#efab58">
    <a href="./games/bridge/" class="cover" aria-label="开始玩山峡邮路"><img data-src="hall/covers/bridge.webp" alt="山峡邮路" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>山峡邮路<small>物理建造</small></h3><p>小熊猫的邮车在等。你搭的桥扛得住它吗？</p>
    <div class="actions"><a href="./games/bridge/"><i></i> 开始游戏</a><button class="note" aria-label="山峡邮路玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="dice" class="expo" data-line="dawn" style="--ink:#fbca77">
+  <article id="dice" class="expo" hidden data-line="dawn" style="--ink:#fbca77">
    <a href="./games/dice/" class="cover" aria-label="开始玩驼铃十三夜"><img data-src="hall/covers/dice.webp" alt="驼铃十三夜" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>驼铃十三夜<small>策略桌游</small></h3><p>十三夜，十二站。入关得凑够一百三十五金。</p>
    <div class="actions"><a href="./games/dice/"><i></i> 开始游戏</a><button class="note" aria-label="驼铃十三夜玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="garden" class="expo" data-line="dawn" style="--ink:#a9cf71">
+  <article id="garden" class="expo" hidden data-line="dawn" style="--ink:#a9cf71">
    <a href="./games/garden/" class="cover" aria-label="开始玩苔光小筑"><img data-src="hall/covers/garden.webp" alt="苔光小筑" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>苔光小筑<small>生态造景</small></h3><p>在玻璃罩里种一丛花，能引来几位小房客？</p>
    <div class="actions"><a href="./games/garden/"><i></i> 开始游戏</a><button class="note" aria-label="苔光小筑玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="snow" class="expo" data-line="dawn" style="--ink:#68ddee">
+  <article id="snow" class="expo" hidden data-line="dawn" style="--ink:#68ddee">
    <a href="./games/snow/" class="cover" aria-label="开始玩破晓雪线"><img data-src="hall/covers/snow.webp" alt="破晓雪线" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>破晓雪线<small>滑雪竞速</small></h3><p>早班车快开了，抄条雪道赶过去。</p>
    <div class="actions"><a href="./games/snow/"><i></i> 开始游戏</a><button class="note" aria-label="破晓雪线玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="duet" class="expo" data-line="dawn" style="--ink:#ff8a4c">
+  <article id="duet" class="expo" hidden data-line="dawn" style="--ink:#ff8a4c">
    <a href="./games/duet/" class="cover" aria-label="开始玩河豚撞撞祭"><img data-src="hall/covers/duet.webp" alt="河豚撞撞祭" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>河豚撞撞祭<small>水上相扑</small></h3><p>红白边线会弹回河豚。你可不会。</p>
    <div class="actions"><a href="./games/duet/"><i></i> 开始游戏</a><button class="note" aria-label="河豚撞撞祭玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="spore" class="expo" data-line="dawn" style="--ink:#f8b674">
+  <article id="spore" class="expo" hidden data-line="dawn" style="--ink:#f8b674">
    <a href="./games/spore/" class="cover" aria-label="开始玩一寸王国"><img data-src="hall/covers/spore.webp" alt="一寸王国" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>一寸王国<small>即时战略</small></h3><p>守过三夜，把林子两头的金种运回家。</p>
    <div class="actions"><a href="./games/spore/"><i></i> 开始游戏</a><button class="note" aria-label="一寸王国玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="express" class="expo" data-line="dawn" style="--ink:#fab749">
+  <article id="express" class="expo" hidden data-line="dawn" style="--ink:#fab749">
    <a href="./games/express/" class="cover" aria-label="开始玩追星特快"><img data-src="hall/covers/express.webp" alt="追星特快" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>追星特快<small>平台冒险</small></h3><p>追回十五张星票，别让风暴追上你。</p>
    <div class="actions"><a href="./games/express/"><i></i> 开始游戏</a><button class="note" aria-label="追星特快玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="putt" class="expo" data-line="dawn" style="--ink:#bd8331">
+  <article id="putt" class="expo" hidden data-line="dawn" style="--ink:#bd8331">
    <a href="./games/putt/" class="cover" aria-label="开始玩笔盒公开赛"><img data-src="hall/covers/putt.webp" alt="笔盒公开赛" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>笔盒公开赛<small>桌上高尔夫</small></h3><p>铅笔、橡皮、回形针，凑成一座九洞球场。</p>
    <div class="actions"><a href="./games/putt/"><i></i> 开始游戏</a><button class="note" aria-label="笔盒公开赛玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="mask" class="expo" data-line="dawn" style="--ink:#d68a64">
+  <article id="mask" class="expo" hidden data-line="dawn" style="--ink:#d68a64">
    <a href="./games/mask/" class="cover" aria-label="开始玩狸老板的牌局"><img data-src="hall/covers/mask.webp" alt="狸老板的牌局" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>狸老板的牌局<small>卡牌诈唬</small></h3><p>一到三各两张。狸老板又在打什么算盘？</p>
    <div class="actions"><a href="./games/mask/"><i></i> 开始游戏</a><button class="note" aria-label="狸老板的牌局玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>
   </article>
-  <article id="sky" class="expo" data-line="dawn" style="--ink:#71bfdf">
+  <article id="sky" class="expo" hidden data-line="dawn" style="--ink:#71bfdf">
    <a href="./games/sky/" class="cover" aria-label="开始玩追上朝阳"><img data-src="hall/covers/sky.webp" alt="追上朝阳" width="576" height="324" decoding="async"></a>
    <div class="details"><h3>追上朝阳<small>双翼飞行</small></h3><p>穿过十八道光环，飞到云上看日出。</p>
    <div class="actions"><a href="./games/sky/"><i></i> 开始游戏</a><button class="note" aria-label="追上朝阳玩法图解"><canvas data-icon="book"></canvas>玩法图解</button></div></div>

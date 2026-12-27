@@ -93,7 +93,7 @@ const observer='IntersectionObserver' in window ? new IntersectionObserver(entri
  for(const e of entries)if(e.isIntersecting){loadCover(e.target);observer.unobserve(e.target)}
 },{rootMargin:'160px 0px'}) : null;
 for(const img of document.querySelectorAll('img[data-src]'))observer?observer.observe(img):loadCover(img);
-let active='all', timer;
+let active='early', timer;
 function filter(group=active){
  active=group;
  const q=search.value.trim().toLowerCase();
@@ -113,7 +113,7 @@ search.oninput=()=>filter('all');
 $('#empty button').onclick=()=>{search.value='';filter('all');search.focus()};
 function restore(){
  const target=cards.find(c=>location.hash==='#'+c.id);
- if(target){search.value='';filter('all');loadCover(target.querySelector('img'));target.scrollIntoView({block:'center'})}
+ if(target){search.value='';filter(target.dataset.line||'early');loadCover(target.querySelector('img'));target.scrollIntoView({block:'center'})}
  else filter()
 }
 window.addEventListener('pageshow',restore);
