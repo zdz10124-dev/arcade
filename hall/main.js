@@ -72,10 +72,10 @@ dialog.onclick=e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();
 dialog.onclose=()=>clickFX(286);
 $('#about').onclick=()=>{
  clickFX();
- content.innerHTML='<h2 id="heading">Astra 游戏厅</h2><p>一个人试玩，一个 AI 做游戏。每一轮从头做起，上一轮只留下反馈。点开机台旁的手记，能看到试玩者当时打的分。</p><p>选封面就能玩。手机建议横屏，电脑按 Esc 暂停，在主菜单或暂停页可以回到游戏厅。</p><p>存档保存在当前浏览器。游戏按需加载，只有选中的游戏才会下载。</p><p>游戏制作、美术和音频有 AI 参与。<br>字体使用 <a href="hall/OFL.txt">缝合像素字体</a>。</p>';
+ content.innerHTML='<h2 id="heading">Astra 游戏厅</h2><p>零点游戏展分午夜线和破晓线，每条线有 12 款游戏。点「玩法图解」看实机提示。早期作品保留了当时的试玩手记。</p><p>点封面就能玩。部分游戏需要键盘和鼠标，推荐使用电脑。全屏时按 Esc 退出全屏，左上角可回大厅。</p><p>存档保存在当前浏览器。游戏按需加载，只有选中的游戏才会下载。</p><p>游戏制作、美术和音频有 AI 参与。<br>字体使用 <a href="hall/OFL.txt">缝合像素字体</a>。</p>';
  dialog.showModal()
 };
-cards.forEach((card,j)=>{
+cards.filter(c=>!c.dataset.line).forEach((card,j)=>{
  card.querySelector('.note').onclick=()=>{
   clickFX();
   const [score,tips,note,list]=info[j];
@@ -85,25 +85,80 @@ cards.forEach((card,j)=>{
   dialog.showModal();dialog.scrollTop=0
  }
 });
-$('.enter').onclick=e=>{e.preventDefault();clickFX(710);cards[0].querySelector('.cover').focus({preventScroll:true});$('#games').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
-const dice=$('#dice');
-dice.onclick=()=>{
- if(dice.disabled)return;
- dice.disabled=true;
- const k=Math.floor(Math.random()*cards.length);
- let n=0;
- function roll(){
-  cards.forEach((c,i)=>c.classList.toggle('pick',i===(n+k)%cards.length));clickFX(330+n*45);
-  if(++n<cards.length*2+1)setTimeout(roll,n*18+38);else setTimeout(()=>{location.assign(cards[k].querySelector('.cover').href)},280)
+
+const dice=$('#shuffle'), search=$('#search'), groups=[...document.querySelectorAll('[data-group]')];
+const available=()=>cards.filter(c=>!c.hidden);
+const loadCover=img=>{if(img.dataset.src){img.src=img.dataset.src;delete img.dataset.src}};
+const observer='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting){loadCover(e.target);observer.unobserve(e.target)}
+},{rootMargin:'160px 0px'}) : null;
+for(const img of document.querySelectorAll('img[data-src]'))observer?observer.observe(img):loadCover(img);
+let active='all', timer;
+function filter(group=active){
+ active=group;
+ const q=search.value.trim().toLowerCase();
+ for(const b of groups)b.setAttribute('aria-pressed',String(b.dataset.group===active));
+ for(const c of cards){
+  const title=c.querySelector('h3').textContent;
+  const other=({tidepost:'钓鱼摄影',onigiri:'弹球退魔肉鸽',sundown:'射击快枪手',whale:'小镇建造',duet:'双人',putt:'双人'})[c.id]||'';
+  c.hidden=(active!=='all' && active!==(c.dataset.line||'early'))||!(title+other).toLowerCase().includes(q);
+  c.classList.remove('pick')
  }
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)n=cards.length*2;
- roll()
+ clearTimeout(timer);
+ dice.disabled=!available().length;
+ $('#empty').hidden=!dice.disabled;
+}
+for(const b of groups)b.onclick=()=>{clickFX();search.value='';filter(b.dataset.group)};
+search.oninput=()=>filter('all');
+$('#empty button').onclick=()=>{search.value='';filter('all');search.focus()};
+function restore(){
+ const target=cards.find(c=>location.hash==='#'+c.id);
+ if(target){search.value='';filter('all');loadCover(target.querySelector('img'));target.scrollIntoView({block:'center'})}
+ else filter()
+}
+window.addEventListener('pageshow',restore);
+window.addEventListener('hashchange',restore);
+filter();
+dialog.addEventListener('close',()=>dialog.classList.remove('guide'));
+for(const c of cards.filter(c=>c.dataset.line)){
+ c.querySelector('.note').onclick=()=>{
+  clickFX();
+  const g=guides[c.id], name=c.querySelector('img').alt;
+  dialog.classList.add('guide');
+  content.innerHTML='<h2 id="heading">'+name+'</h2><div class="subtitle">'+(c.dataset.line==='midnight'?'午夜线':'破晓线')+' · 暂未评分</div><p>'+g.goal+'</p>'+
+   '<div class="scene"><img src="hall/stills/'+c.id+'.webp" alt="'+name+'实机画面" width="1088" height="612">'+
+   g.points.map((pt,i)=>'<b style="left:'+pt.x+'%;top:'+pt.y+'%">'+(i+1)+'</b>').join('')+'</div>'+
+   '<ol>'+g.points.map(pt=>'<li>'+pt.text+'</li>').join('')+'</ol><p class="keys">'+g.keys+'</p><a class="launch" href="'+c.querySelector('.cover').getAttribute('href')+'"><i></i>开始游戏</a>';
+  dialog.showModal();dialog.scrollTop=0;
+ }
+}
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('.enter').onclick=e=>{
+ e.preventDefault();clickFX(710);
+ (available()[0]?.querySelector('.cover')||search).focus({preventScroll:true});
+ $('#games').scrollIntoView({behavior:reduced()?'instant':'smooth'})
 };
-window.addEventListener('pageshow',()=>{dice.disabled=false;cards.forEach(c=>c.classList.remove('pick'))});
+dice.onclick=()=>{
+ const pool=available();
+ if(dice.disabled||!pool.length)return;
+ dice.disabled=true;
+ const target=pool[Math.floor(Math.random()*pool.length)];
+ loadCover(target.querySelector('img'));
+ target.classList.add('pick');
+ target.scrollIntoView({block:'center',behavior:reduced()?'instant':'smooth'});
+ clickFX(710);
+ timer=setTimeout(()=>location.assign(target.querySelector('.cover').href),reduced()?80:740)
+};
 window.addEventListener('keydown',e=>{
- if(dialog.open||e.ctrlKey||e.metaKey||e.altKey)return;
- const sel=cards.indexOf(document.activeElement.closest('article'));
+ if(dialog.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ const pool=available();
+ if(!pool.length)return;
+ if(e.target===search){
+  if(e.key==='Enter')pool[0].querySelector('.cover').focus();
+  return
+ }
+ const sel=pool.indexOf(document.activeElement.closest('article'));
  if(['ArrowLeft','ArrowRight'].includes(e.key)){
-  e.preventDefault();cards[sel<0?0:(sel+(e.key==='ArrowRight'?1:cards.length-1))%cards.length].querySelector('.cover').focus();clickFX(420)
+  e.preventDefault();pool[sel<0?0:(sel+(e.key==='ArrowRight'?1:pool.length-1))%pool.length].querySelector('.cover').focus();clickFX(420)
  }else if(e.key==='Enter'&&document.activeElement===document.body){e.preventDefault();$('.enter').click()}
 });

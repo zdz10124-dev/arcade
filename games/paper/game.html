@@ -1,0 +1,637 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>替身夜 · 金雀剧院失踪案</title><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="data:,">
+<style>*{margin:0}body{display:grid;place-items:center;height:100dvh;background:#090e0e;overflow:hidden}canvas{width:min(100vw,177.77778dvh);touch-action:none;cursor:none;user-select:none;aspect-ratio:16/9;outline:none}</style>
+<canvas width="1600" height="900" id="game" tabindex="0"></canvas><script src="../../assets/music/music.js"></script><script>
+'use strict';
+const C=document.getElementById('game'),g=C.getContext('2d',{alpha:false}),film=location.search.includes('film'),W=1600,H=900,pi=Math.PI,T=pi*2,sin=Math.sin,cos=Math.cos,min=Math.min,max=Math.max,clamp=(x,a=0,b=1)=>max(a,min(x,b)),ease=n=>1-(1-clamp(n))**3
+const ink='#162322',dark='#0f191b',cream='#ffeac1',paper='#f1cf99',gold='#edb955',red='#c42f1b',scar='#f75331',teal='#245451',blue='#7ccbb2',kai='KaiTi',ser='SimSun',hei='Microsoft YaHei',pen='STXingkai'
+const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},save=(x=0,y=0,a=0)=>{g.save();g.translate(x,y);g.rotate(a)},pop=()=>g.restore()
+function txt(s,x,y,n,c=ink,f=hei,al='center',b=700,m=1500){g.font=b+' '+n+'px '+f+',STKaiti,SimSun';g.textBaseline='middle';g.textAlign=al;g.fillStyle=c;g.fillText(s,x,y,m)}
+function frame(x,y,w,h,c=ink,d=2){g.strokeStyle=c;g.lineWidth=d;g.strokeRect(x,y,w,h)}
+function path(p){g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))}
+function line(p,c=ink,w=2){path(p);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+function poly(p,c){path(p);g.closePath();g.fillStyle=c;g.fill()}
+function dot(x,y,r,c,stroke=null,d=2){g.beginPath();g.arc(x,y,r,0,T);if(c){g.fillStyle=c;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=d;g.stroke()}}
+function star(x,y,r,c){poly(Array.from({length:10},(_,i)=>[x+sin(i*pi/5)*r*(i%2?.44:1),y-cos(i*pi/5)*r*(i%2?.44:1)]),c)}
+const seed=n=>()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)
+const art={},make=(w,h)=>{let el=document.createElement('canvas');el.width=w;el.height=h;return el}
+function noise(w,h,size){
+ let n=make(w,h),p=n.getContext('2d'),d=p.createImageData(w,h),r=seed(42)
+ for(let i=0;i<d.data.length;i+=4){let c=r()<.5?0:245;d.data.set([c,c,c,r()*size],i)}
+ p.putImageData(d,0,0);return g.createPattern(n,'repeat')
+}
+let grain=noise(416,351,28),dust=noise(128,133,12),desk=make(W,H)
+function table(){
+ let p=desk.getContext('2d'),r=seed(1142),grad=p.createRadialGradient(802,325,62,750,515,860)
+ grad.addColorStop(0,'#336762');grad.addColorStop(1,'#0b1e1f');p.fillStyle=grad;p.fillRect(0,0,W,H)
+ p.fillStyle=noise(304,317,25);p.fillRect(0,0,W,H)
+ for(let i=0;i<1500;i++){p.fillStyle=r()<.6?'#beaf7c24':'#12120b40';p.fillRect(r()*W,r()*H,r()*10,1)}
+}
+table()
+function pic(j,x,y,w,h,st=0){g.drawImage(art.scenes,j%2*836+4,Math.floor(j/2)*470+3,828,463,x,y,w,h);if(st)frame(x,y,w,h,dark,st)}
+function face(j,x,y,w,h){g.drawImage(art.faces,j*512+14,14,484,484*h/w,x,y,w,h);frame(x,y,w,h,ink,3)}
+function shade(n=22){g.shadowColor='rgba(4,7,8,.62)';g.shadowBlur=n;g.shadowOffsetX=n*.28;g.shadowOffsetY=n*.49}
+function sheet(x,y,w,h,c=cream,a=0){
+ save(x+w/2,y+h/2,a);save();shade();rect(-w/2,-h/2,w,h,c);pop();rect(-w/2,-h/2,w,h,grain)
+ rect(-w/2,-h/2,w,2,'#fff9de7f');rect(-w/2,h/2-3,w,3,'#36200f53');pop()
+}
+function clip(x,y,a=0){
+ save(x,y,a);g.lineJoin='round';save();shade(6)
+ let points=[[8,32],[8,-19],[4,-25],[-6,-25],[-12,-19],[-12,43],[-6,50],[1,50],[4,44],[4,-6],[-3,-6],[-3,33]]
+ line(points,'#422911',7);pop();line(points,'#dea85e',4);line(points,'#f3d694',1.5);pop()
+}
+function pin(x,y,c=red){save();shade(8);dot(x+1,y+2,10,ink);pop();dot(x,y,9,c,'#612d19',2);dot(x-3,y-4,3,cream)}
+function stamp(s,x,y,n=35,a=-.12,c=red){let w=n*s.length+26;save(x,y,a);frame(-w/2,-n*.86,w,n*1.72,c,4);frame(-w/2+6,-n*.86+6,w-12,n*1.72-12,c,2);txt(s,0,2,n,c,kai);pop()}
+let ac,noiseBuf,mute=false
+window.FestivalMusic?.bindMuted(()=>mute)
+function sound(k){
+ if(mute)return
+ try{
+ if(!ac){ac=new AudioContext();noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);let r=seed(517),d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=r()*2-1}
+ if(ac.state==='suspended')ac.resume()
+ let t=ac.currentTime
+ function hit(delay,f,e,v,dur,n=false,q=1){
+  let b=n?ac.createBufferSource():ac.createOscillator(),p=ac.createGain(),l=ac.createBiquadFilter(),s=t+delay
+  if(n){b.buffer=noiseBuf;b.loop=true;l.type='bandpass';l.Q.value=q}
+  let a=n?l.frequency:b.frequency;a.setValueAtTime(f,s);a.exponentialRampToValueAtTime(e,s+dur)
+  p.gain.setValueAtTime(.0001,s);p.gain.exponentialRampToValueAtTime(v,s+.007);p.gain.exponentialRampToValueAtTime(.0001,s+dur)
+  if(n)b.connect(l).connect(p);else b.connect(p)
+  p.connect(ac.destination);b.start(s);b.stop(s+dur+.02)
+ }
+ if(k==='leaf'){for(let j=0;j<6;j++)hit(.028*j,700+275*j,3400-j*260,.142,.163,true,.55);hit(.124,170,75,.078,.12)}
+ else if(k==='stamp'){hit(0,183,49,.54,.23);hit(0,900,170,.55,.25,true,.44);hit(.014,2200,1000,.27,.071,true);hit(.13,300,160,.17,.13,true)}
+ else if(k==='bell'){for(let f of [1095,1667,2130])hit(0,f,f*.991,.064,.75)}
+ else if(k==='bad'){hit(0,115,55,.21,.32);hit(.055,191,62,.13,.22);hit(0,479,201,.35,.38,true)}
+ else if(k==='whistle'){hit(.1,840,630,.069,.93);hit(0,689,470,.12,1.58);hit(.21,2400,321,.11,1.7,true,.32)}
+ else{hit(0,k==='pin'?1511:918,384,.061,.081);hit(0,2885,871,.245,.075,true);hit(.027,415,180,.091,.062)}
+ }catch{}
+}
+const names=['沈白','阿七','顾岚'],jobs=['魔术师','学徒','经理'],titles=['勒索照','传字板','货运单','碎纸堆','拇指印','拦截令']
+const obj=['这张照片，真是今晚九点拍的吗？','阿七的暗语筒滚出来了。他写了什么？','台上少了两个人。哪只箱子里藏了人？','取钱的人撕了托运联。拼回来！','赎金柜上的指纹属于谁？','拦下沈白。哪班车？最后停在哪个站台？']
+const headings=['十点之前','漏下的字','有人在敲','最后一班','收钱的手','封锁月台']
+let s,t=0,buttons=[],queued=[],last=0,acc=0,paused=false,playback=null,trace=[],recent=null,won=0
+const init=(variant=0)=>({p:-1,since:t,v:variant,x:-200,y:-200,over:'',hold:'',dx:0,dy:0,sel:'',err:0,tips:0,hint:0,msg:'',until:0,bad:-999,res:-1,mx:0,my:0,rot:0,order:[2,4,3,1,0],pick:1,angle:0,prints:false,who:-1,gate:-1,history:false})
+s=init()
+function getAge(){return t-s.since}
+function hit(x=s.x,y=s.y){return buttons.slice().reverse().find(a=>Math.abs(a.x-x)<a.w/2&&Math.abs(a.y-y)<a.h/2)?.id||''}
+function zone(id,x,y,w,h){buttons.push({id,x,y,w,h});return hit()===id}
+function btn(id,label,x,y,w=190,h=61,primary=false,n=27){
+ let q=g.getTransform(),o=zone(id,q.a*x+q.c*y+q.e,q.b*x+q.d*y+q.f,w,h),c=primary?o?scar:red:o?gold:cream,f=primary?cream:ink
+ save(x,y+(s.hold===id?3:o?-3:0))
+ rect(2-w/2,5-h/2,w,h,'#070d10b8')
+ let a=w/2,b=h/2
+ poly([[-a+9,-b],[a-9,-b],[a,-b+9],[a,b-9],[a-9,b],[-a+9,b],[-a,b-9],[-a,-b+9]],c)
+ frame(-a+6,-b+6,w-12,h-12,f,1.5);txt(label,0,1,n,f,hei,'center',700,w-24);pop()
+}
+const pos=i=>[270+i*265,432]
+const maskC=[530,423],cell=65,holes=[[1,0],[1,2],[2,1],[3,3],[4,2]]
+function rotCell(x,y,k){for(let i=0;i<k;i++)[x,y]=[-y,x];return [x,y]}
+function marker(){let [x,y]=rotCell(2,-2,s.rot);return [s.mx+x,s.my+y]}
+const right=()=>s.v?[1,-1,3]:[-1,1,1]
+function code(){
+ let [x,y,k]=right(),a=holes.map(([u,v])=>{let [i,j]=rotCell(u-2,v-2,k);return [x+i,y+j]}).sort(([a,b],[c,d])=>b-d||a-c)
+ return a
+}
+function cargo(){return s.v?[[30,86,61],[28,13,32],[58,116,146]]:[[48,26,64],[14,19,12],[81,98,76]]}
+function nowHelp(){
+ if(s.p===1){
+  if(s.res>=0)return '记号重合了。按行读出圆窗里的字。'
+  if(!s.hint&&s.rot===right()[2])return '方向对了，拖动字板，盖住菱形和星星。'
+ }
+ if(s.p===4&&s.prints&&!s.hint)return '对照断线和缺口。认准了，再确认取钱人。'
+ return [
+ ['点照片上的细节，再点右页对应的记录。','九点那场演出，只可能用哪幅布景？','点左边太阳，再点右边的弯月。'],
+ ['先点「转动」，再拖字板，让两对记号重叠。','红星要盖住红星，菱形也得对齐。','把红星转到'+(s.v?'左上':'右下')+'角，再拖到纸上的红星。'],
+ ['找出藏人的箱子，把左右两份记录连起来。','过磅数减去道具和箱子的重量，才是多出来的。','找多出 53 公斤的箱子。'],
+ ['把碎片拖到另一片上，交换位置。','拼好照片下方的地名和边框。','从左到右看底下的印字和车站大钟。'],
+ ['对照两枚指纹。换人、旋转，再叠合查看。','留意断线、三角形的缺口和分叉。','选沈白，顺时针旋转三次，再点叠合。'],
+ ['照托运联选车次，再按调令选最终站台。','先换 076 和 212 的站台。第二次换的是车次。',s.v?'076 原在三台，换到六台，再换到一台。':'212 原在六台，换到三台。第二次没轮到它。']
+ ][s.p][s.hint]
+}
+function notify(v,bad=false){s.msg=v;s.until=t+(bad?176:124);if(bad){s.err++;s.bad=t;sound('bad')}else sound('pin')}
+function pass(){s.res=t;s.hint=0;s.msg='';s.sel='';s.hold='';sound('bell')}
+function change(i){
+ s.p=i;s.since=t;s.res=-1;s.sel='';s.hold='';s.msg='';s.until=0;s.hint=0;s.history=false
+ sound(i===6?'whistle':'leaf')
+ if(i===6&&!playback&&!film){won++;storeLocal()}
+}
+function storeLocal(){
+ try{if(trace.length&&trace.length<120000){recent={trace:trace.slice(),frames:t+241,v:s.v};localStorage.setItem('paper.theatre.2',JSON.stringify({won,recent}))}}catch{}
+}
+function start(v=0,again=false){
+ s=init(v);t=0;paused=false;trace=[];if(!again)playback=null
+ if(v){s.order=[1,4,0,3,2];s.rot=1}
+ s.mx=7;s.my=0;change(0)
+}
+const locations=['A','B','C']
+let pairs=(a,b)=>{
+ if(!a||!b)return
+ if(a[0]===b[0]){s.sel=(a===b?'':b);return}
+ let [l,r]=a[0]==='L'?[a,b]:[b,a];s.sel=''
+ if(!s.p){
+ if(l==='L0'&&r==='R1')pass()
+ else if(l==='L0'&&r==='R0')notify('太阳确实用过。可那是在几点？',true)
+ else if(l==='L1'||r==='R2')notify('每场都戴这副面具，分不出时间。',true)
+ else notify('幕布没换过。再看看人身后。',true)
+ }else{
+ if(l[1]!==r[1])return notify('箱号没对上。',true)
+ if(+l[1]===(s.v?2:1))pass()
+ else{let i=+l[1],[a,b,c]=cargo();notify('多出 '+(c[i]-a[i]-b[i])+' 公斤，和失踪者的体重不符。',true)}
+ }
+}
+function swap(i,j){[s.order[i],s.order[j]]=[s.order[j],s.order[i]];s.sel='';if(s.order.join('')==='01234')pass();else sound('leaf')}
+function checkMask(){if([s.mx,s.my,s.rot].join(',')===right().join(','))pass()}
+function moveMask(){
+ let x=s.x-s.dx,y=s.y-s.dy
+ s.mx=clamp(Math.round((x-maskC[0])/cell),-2,11);s.my=clamp(Math.round((y-maskC[1])/cell),-2,2)
+}
+function act(b){
+ if(!b)return
+ if(b==='mute'){mute=!mute;if(!mute)sound('click');return}
+ if(b==='pause'){paused=!paused;s.hold='';sound('leaf');return}
+ if(b==='restart'){start(s.v);return}
+ if(b==='menu'){playback=null;s=init();paused=false;trace=[];sound('leaf');return}
+ if(b==='start'){start(0);return}
+ if(b==='again'){start(1-s.v);return}
+ if(b==='review'&&recent){playback={...recent,i:0};start(recent.v,true);return}
+ if(b==='next'){change(s.p+1);return}
+ if(b==='hint'){s.hint=(s.hint+1)%3;if(s.hint)s.tips++;s.msg='';sound('leaf');return}
+ if(b==='rot'){s.rot=(s.rot+1)%4;sound('leaf');checkMask();return}
+ if(b==='original'){s.mx=7;s.my=0;s.rot=0;sound('leaf');return}
+ if(b==='test'){if(s.rot===right()[2])notify('方向对了。把板上的记号挪到纸上的记号。',true);else notify('两对记号还没有同时对上。',true);return}
+ if(b==='cmp'){s.prints=!s.prints;sound('leaf');return}
+ if(b==='turn'){s.angle=(s.angle+1)%4;sound('click');return}
+ if(b==='seal'){if(s.pick===0&&s.angle===3)pass();else if(s.angle!==3)notify('纹路的朝向不同。试着转一转。',true);else notify('仔细看，细线还有分岔的地方。',true);return}
+ if(b.startsWith('P')){s.pick=+b[1];sound('pin');return}
+ if(b.startsWith('who')){s.who=+b[3];sound('pin');return}
+ if(b.startsWith('gate')){s.gate=+b[4];sound('pin');return}
+ if(b==='go'){
+ if(s.who<0||s.gate<0)return notify('还差'+(s.who<0?'拦截站台。':'车次。'))
+ if(s.gate!==(s.v?0:2))return notify('核对托运联。目的地和时间都要一样。',true)
+ if(s.who!==(s.v?0:1))return notify('站台变了。照调令的先后顺序换。',true)
+ pass()
+ }
+}
+function input([k,x,y]){
+ if(k==='down'){
+ if(x==='Escape'||x==='KeyP'){if(s.p>=0&&s.p<6)act('pause');else if(s.p===6)act('menu')}
+ if(x==='KeyM')act('mute')
+ if(!paused&&x==='Enter'){if(s.p<0)act('start');else if(s.res>=0&&t-s.res>delays[s.p]+21)act('next')}
+ return
+ }
+ if(k==='up')return
+ s.x=x;s.y=y
+ if(paused&&k==='move')return
+ let b=hit()
+ if(k==='press'){
+ s.hold=b;s.ox=x;s.oy=y
+ if(b==='mask'){s.dx=x-maskC[0]-s.mx*cell;s.dy=y-maskC[1]-s.my*cell;sound('leaf')}
+ if(/^[LRD]/.test(b))sound('pin')
+ }
+ if(s.hold==='mask')moveMask()
+ if(k==='release'){
+ let h=s.hold;s.hold=''
+ if(h==='mask'){checkMask();return}
+ if(!h)return
+ if(/^[LR]/.test(h)){
+ if(b===h){if(s.sel)pairs(s.sel,b);else s.sel=b}
+ else if(/^[LR]/.test(b))pairs(h,b)
+ }else if(h[0]==='D'){
+ if(b[0]==='D'&&b!==h)swap(+h[1],+b[1])
+ else if(b===h&&s.sel&&s.sel!==h)swap(+s.sel[1],+h[1])
+ else s.sel=h===s.sel?'':h
+ }else if(h===b)act(b)
+ }
+}
+
+function dustMotes(){
+ for(let i=0;i<66;i++){
+ let x=(i*918.3+37*sin(i+t*.008)+W)%W,y=900-((t*(.1+(i%7)*.049)+i*352.05)%920)
+ dot(x,y,i%3+.58,'rgba(255,228,159,'+(.13+.11*sin(t*.027+i))+')')
+ }
+}
+function textLeft(v,x,y,n,c=ink,f=kai){txt(v,x,y,n,c,f,'left')}
+function title(){
+ g.drawImage(art.cover,0,0,1600,900)
+ let sweep=1100+sin(t*.011)*170
+ let l=g.createRadialGradient(sweep,241,0,sweep,243,610);l.addColorStop(0,'#fff6cc29');l.addColorStop(1,'#fff3bd00');rect(0,0,W,H,l);dustMotes()
+ save(103,156+7*sin(t*.018),-.042)
+ textLeft('金  雀  剧  院    /    失  踪  案',5,0,26,gold,ser)
+ line([[0,32],[505,32]],gold,2);star(537,31,13,scar)
+ txt('替身夜',291,150,197,red,pen)
+ txt('替身夜',286,142,197,cream,pen)
+ line([[0,243],[565,243]],red,6)
+ pop()
+ textLeft('谢幕时，魔术师人间蒸发。',109,477,35,cream)
+ textLeft('勒索信里还夹着一张照片。',109,535,35,cream)
+ btn('start','拆 开 来 信',287,658+sin(t*.062)*3,352,91,true,37)
+ if(!film&&recent)btn('review','回看上局',216,771,210,61)
+ btn('mute',mute?'声音  关':'声音  开',1491,61,153,53,false,24)
+}
+function base(){
+ g.drawImage(desk,0,0);rect(0,0,W,109,ink);rect(0,105,W,4,'#bf945e')
+ rect(0,786,W,114,'#101e1e');rect(0,786,W,3,'#b99563')
+ 
+ line([[48,22],[305,22]],gold);line([[48,88],[305,88]],gold)
+ txt('第'+['一','二','三','四','五','六'][s.p]+'幕    '+titles[s.p],176,55,30,gold,ser)
+ txt(obj[s.p],830,57,37,cream,kai)
+ btn('pause','暂 停',1484,55,146,55,false,25)
+ let q=nowHelp(),msg=s.msg&&t<s.until&&s.res<0
+ txt(msg?s.msg:q,752,843,32,msg?gold:cream,hei,'center',700,1150)
+ btn('hint',['线 索','再提示','收 起'][s.hint],1476,842,162,60,s.hint===1)
+ for(let i=0;i<6;i++)dot(39+i*18,842,5,i<s.p?blue:i===s.p?gold:'#506762')
+}
+function ruled(x,y,w,h,title,c=cream){
+ sheet(x,y,w,h,c);frame(x+13,y+12,w-26,h-24,ink,2)
+ txt(title,x+w/2,y+58,35,ink,ser)
+ line([[x+25,y+94],[x+w-25,y+94]],ink,3);line([[x+25,y+101],[x+w-25,y+101]],ink,1)
+}
+function thread(l,r){
+ let b=buttons.find(a=>a.id===s.sel),h=buttons.find(a=>a.id===s.hold)
+ if(!l&&h&&/^[LR]/.test(h.id)&&(!b||b.id[0]===h.id[0]))b=h
+ if(!b&&!l)return
+ let {x,y}=l||b
+ let {x:u,y:v}=r||s
+ save();shade(3);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)/2,(y+v)/2+18+7*sin(.12*t),u,v);g.lineWidth=5;g.strokeStyle=red;g.stroke()
+ g.lineWidth=1.6;g.strokeStyle='#ff9366';g.stroke();pop();pin(x,y);if(r)pin(u,v)
+}
+function paperPair(){
+ sheet(86,152,685,595,'#ba8a53',-.056)
+ sheet(832,157,673,590,'#bd985e',.042)
+ sheet(91,153,691,587,cream)
+ txt('勒 索 信   /   附 照',435,197,31,ink,ser)
+ pic(0,117,228,638,352,4)
+ clip(179,166,-.12)
+ textLeft('沈白在我手里。照片是今晚九点在台上拍的。',120,625,28,ink,kai)
+ textLeft('十点，送五千元到西站七号柜。',120,681,32,red,kai)
+ ruled(818,148,691,600,'舞 台 记 录    /    十 二 月 八 日','#efd09b')
+ clip(1473,162,.15)
+ for(let i=0;i<3;i++){
+ let y=339+144*i
+ if(i===0){dot(984,y,37,'#c88a26');for(let j=0;j<12;j++){let a=j*pi/6;line([[984+45*cos(a),y+45*sin(a)],[984+60*cos(a),y+60*sin(a)]],'#c88a26',7)}}
+ if(i===1)pic(1,874,y-53,200,108,3)
+ if(i===2){save(982,y);poly([[-61,-19],[-15,-10],[0,-17],[15,-10],[61,-19],[47,20],[16,30],[0,15],[-16,30],[-47,20]],ink);for(let j of [-1,1])dot(27*j,5,10,paper);pop()}
+ textLeft(['15:00 — 17:00','20:00 — 21:30','全天  /  行头'][i],1110,y-24,24,teal,hei)
+ textLeft(['彩排，挂日轮。','公演，换弯月。','一律戴白面具。'][i],1110,y+25,33,ink,kai)
+ if(i!==2)line([[857,y+73],[1474,y+73]],'#896b4a')
+ let b='R'+i,o=zone(b,1162,y,602,128)
+ if(o||s.sel===b)frame(854,y-67,613,134,red,5)
+ }
+ let pts=[[308,336,148,138],[438,331,102,111],[159,416,118,295]]
+ pts.forEach(([x,y,w,h],i)=>{
+ let id='L'+i,o=zone(id,x,y,w,h)
+ let r=20+2*sin(t*.092+i)
+ dot(x,y,r,'#19160dcf',o||s.sel===id?scar:cream,3)
+ line([[x-8,y],[x+8,y]],cream,3);line([[x,y-8],[x,y+8]],cream,3)
+ })
+ thread()
+}
+function maskStage(){
+ let [cx,cy]=maskC,[xx,yy,k]=right(),target=rotCell(2,-2,k),other=rotCell(-2,-2,k),ans=code()
+ sheet(178,134,688,627,'#bd9366',-.038)
+ sheet(192,139,672,616,cream)
+ clip(271,149)
+ txt('金  雀    ◆    演  出  字  盘',530,174,27,ink,ser)
+ let arr='路东月三山包青北场我门上局站求台外拿西挂内房仓岸鸽口后五号逃同急仓货下码马消云隐人船夜箱戏楼前九边'
+ for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){
+ let a=cx+x*cell,b=cy+y*cell
+ frame(a-cell/2,b-cell/2,cell,cell,'#826947',1.3)
+ let i=ans.findIndex(q=>q[0]===x&&q[1]===y)
+ if(x===xx+target[0]&&y===yy+target[1])star(a,b,24,red)
+ else if(x===xx+other[0]&&y===yy+other[1])poly([[a-19,b],[a,b-19],[a+19,b],[a,b+19]],teal)
+ else txt(i>=0?'我在道具箱'[i]:arr[((y+3)*7+x+3)%arr.length],a,b+2,40,ink,kai)
+ }
+ txt('由左至右，逐行读。',529,696,27,teal,kai)
+ save(1325,414,.026);sheet(-169,-219,356,446,'#d4ab70')
+ face(1,-148,-192,119,156);textLeft('阿七',-7,-150,43,ink,pen);textLeft('沈白的徒弟',-10,-85,26,ink,kai)
+ line([[-152,-6],[169,-6]],ink);txt('传字筒    /    夹层',11,48,32,ink,ser)
+ txt('把星和菱形盖严。',12,110,31,red,kai)
+ txt('只读圆窗里的字。',12,161,31,ink,kai);pop()
+ btn('rot','转 动 ↻',1033,697,210,65,s.rot!==right()[2],28)
+ btn('original','放 回',1252,697,174,62)
+ btn('test',s.res>=0?'已对齐':'核 对',1448,697,158,62,s.res>=0)
+ let x=cx+s.mx*cell,y=cy+s.my*cell
+ zone('mask',x,y,cell*5,cell*5)
+ save(x,y,s.rot*pi/2)
+ g.beginPath();g.rect(-162,-162,324,324)
+ for(let [u,v] of holes){let a=(u-2)*cell,b=(v-2)*cell;g.moveTo(a+29,b);g.arc(a,b,29,0,T)}
+ for(let a of [-130,130]){g.moveTo(a+26,-130);g.arc(a,-130,26,0,T)}
+ save();shade(15);g.fillStyle=teal;g.fill('evenodd');pop()
+ g.fillStyle=grain;g.fill('evenodd')
+ frame(-157,-157,314,314,gold,2)
+ for(let [u,v] of holes)dot((u-2)*cell,(v-2)*cell,29,null,paper,2)
+ dot(130,-130,26,null,scar,4);star(130,-130,24,'#fb482988')
+ dot(-130,-130,26,null,blue,4);poly([[-149,-130],[-130,-149],[-111,-130],[-130,-111]],'#4ecbaa88')
+ for(let i=-2;i<=2;i++)line([[-24,53+i*6],[24,53+i*6]],gold,2)
+ pop()
+}
+function freight(){
+ ruled(73,159,691,574,'后台清单     /     公斤')
+ ruled(837,159,691,574,'西站过磅     /     公斤','#efd29e')
+ clip(153,167);clip(1444,162)
+ let [a,b,c]=cargo()
+ for(let j=0;j<2;j++){
+ let x=112+j*764
+ txt('箱号',x+66,294,24,teal)
+ txt(j?'过磅总重':'道具净重',x+300,294,25,teal)
+ if(!j)txt('木箱自重',x+506,294,25,teal)
+ for(let i=0;i<3;i++){
+ let y=365+85*i,id=(j?'R':'L')+i
+ let o=zone(id,x+303,y,614,78)
+ rect(x,y-37,614,74,o||s.sel===id?'#bb4a252b':i%2?'#9c753028':'#fff9cc30')
+ if(o||s.sel===id)frame(x,y-37,614,74,red,4)
+ txt('甲乙丙'[i],x+65,y,38,ink,ser)
+ txt(j?c[i]:a[i],x+301,y+3,41,ink,'Georgia')
+ if(!j)txt(b[i],x+504,y+3,41,ink,'Georgia')
+ else stamp('已称',x+501,y,25,.053*(i-1),teal)
+ line([[x,y+39],[x+612,y+39]],'#956838',1.4)
+ }
+ }
+ txt('今夜失踪    /    连戏服称重',420,623,25,teal)
+ txt('沈白   69 kg      阿七   53 kg',424,678,34,ink,ser)
+ pic(3,889,587,192,107,2)
+ textLeft('三只箱子，都已封好。',1105,622,29)
+ textLeft('人还没上车，快查！',1105,670,30,red)
+ thread()
+}
+function part(i,x,y,hot){
+ let j=s.order[i],w=265,h=478
+ save(x,y)
+ let edge=(n,l)=>Array.from({length:31},(_,k)=>[l*w/2+(n===0||n===5?0:8*sin(k*476+n*512)+4*cos(k*293-n*21)),h*(k/30-.5)])
+ path([...edge(j,-1),...edge(j+1,1).reverse()]);g.closePath()
+ save();shade(17);g.fillStyle=cream;g.fill();pop()
+ save();g.clip()
+ g.translate(-j*w-w/2,-h/2);rect(0,0,1325,478,j%2?'#efd6ac':'#f2d9ad');rect(0,0,1325,478,grain)
+ let u=j*265
+ g.drawImage(art.scenes,6,522,824,211,17,17,1291,315)
+ frame(18,15,1288,445,ink,3)
+ rect(18,326,1289,13,ink)
+ for(let m=0;m<43;m++)dot(29+m*30,337,3,cream)
+ txt('西 站  行 李 房',201,377,29,ink,ser)
+ txt('DIRECT   /   NO. 0812',202,428,23,teal,'Georgia')
+ line([[377,351],[377,444]],teal)
+ txt('直达     青 津     ·    '+(s.v?'22:50':'22:35'),777,401,45,ink,ser)
+ stamp('随车',1207,398,31,-.056)
+ pop()
+ g.strokeStyle=hot?red:'#634623';g.lineWidth=hot?7:1.4;g.stroke()
+ pop()
+}
+function puzzle(){
+ txt('在西站七号柜边拾得    ·    五片',800,157,26,gold,kai)
+ for(let i=0;i<5;i++){
+ let [x,y]=pos(i),d='D'+i
+ zone(d,x,y,265,484)
+ if(s.hold!==d)part(i,x,y+(s.sel===d?-16:0),s.sel===d||hit()===d)
+ }
+ if(s.hold[0]==='D'){
+ let i=+s.hold[1];part(i,clamp(pos(i)[0]+s.x-s.ox,120,1480),clamp(pos(i)[1]+s.y-s.oy,286,554)-17,true)
+ }
+ txt('失 物 处    /    第  0812  号',800,731,29,cream)
+}
+
+function print(x,y,i,c,a=0){
+ save(x,y,a);g.scale(.883,1)
+ g.lineCap='round'
+ function ridge(p,w=4){line(p,c,w)}
+ for(let j=0;j<22;j++){
+ let points=[],r=18+6.6*j
+ let side=i===0?1:i===1?-1:.3
+ for(let k=0;k<166;k++){
+ let a=(k/165)*T-1.3,b=r*(1+.09*sin(2*a+.22)+.06*sin(a+1))
+ let u=cos(a)*b+sin(2*a+j*.14)*1.7+side*(14+10*sin(j*.31)),v=sin(a)*b*1.12-7+side*cos(j*.286)*9+sin(a*4.5+j*.341)*2.6
+ let gap=j>=7&&j<11&&k>(i===1?86:47)&&k<(i===1?115:64)||j>13&&j<19&&k>116&&k<(i===2?153:133)
+ if(gap){ridge(points);points=[]}else points.push([u,v])
+ }
+ ridge(points)
+ }
+ let sign=i===1?-1:1
+ for(let j=0;j<5;j++)ridge([[sign*(13-4*j),45+j*7],[sign*(32-j*3),47+j*6],[sign*(55-j*4),42+j*5]],3)
+ ridge([[15,4],[19,-10],[28,-13],[34,-7],[32,2]],4)
+ pop()
+}
+function lab(){
+ ruled(72,147,527,606,'七号柜   /   柜门','#edcf99')
+ ruled(617,147,525,606,'剧院留档   /   右拇指')
+ txt('交款前已擦净。仅此一枚。',334,661,26,teal,kai)
+ txt('检 字  ·  第 四 一 号',334,708,23,ink,ser)
+ btn('turn','顺时针  ↻',758,685,198,59)
+ btn('cmp',s.prints?'分 开':'叠 合',988,685,184,59)
+ for(let x of [334,879]){
+ frame(x-181,266,362,362,'#936841',1)
+ for(let i=0;i<9;i++)for(let j=0;j<9;j++)dot(x-160+40*i,286+40*j,1,'#6a5933aa')
+ }
+ print(334,447,0,ink)
+ if(s.prints)print(334,447,s.pick,'#ee451dbe',(s.angle+1)*pi/2)
+ print(879,447,s.pick,red,(s.angle+1)*pi/2)
+ for(let j=0;j<3;j++){
+ let x=1343,y=220+j*155,o=zone('P'+j,x,y,311,140)
+ sheet(x-155,y-68,310,136,s.pick===j?gold:cream)
+ face(j,x-141,y-57,102,114)
+ txt(names[j],x+49,y-18,39,ink,kai);txt(jobs[j],x+49,y+28,23,teal)
+ if(o||s.pick===j)frame(x-153,y-66,306,132,red,5)
+ }
+ btn('seal','确认取钱人',1340,692,316,79,s.prints,32)
+}
+const trains=[['076','青津','22:50','三'],['104','宁港','22:35','一'],['212','青津','22:35','六'],['309','江城','22:50','二']]
+function final(){
+ sheet(76,154,699,593,cream,-.016)
+ txt('西站警务室    /    拦 截 令',430,203,34,ink,ser)
+ face(0,118,246,133,155)
+ textLeft('目标    沈白',290,275,38,ink,kai)
+ textLeft('托运联    直达青津    '+(s.v?'22:50':'22:35'),291,336,29,teal,ser)
+ textLeft('发车照旧，站台临时调整。',290,383,29,ink,kai)
+ line([[110,420],[741,420]],ink)
+ textLeft('22:16    076 和 212 互换站台。',123,465,33,red,ser)
+ textLeft('22:23    076 再与 104 互换站台。',123,521,33,red,ser)
+ line([[110,558],[741,558]],ink)
+ txt('请在以下站台截人',426,596,28,ink,ser)
+ for(let i=0;i<4;i++){
+ let x=202+i*149,o=zone('who'+i,x,669,128,87)
+ rect(x-63,625,126,88,s.who===i?red:o?gold:ink)
+ txt('一三六二'[i]+'台',x,670,32,o&&s.who!==i?ink:cream,kai)
+ if(s.who===i)pin(x,621)
+ }
+ sheet(820,155,702,589,'#102323')
+ frame(838,173,666,553,paper)
+ txt('西 站     ·     原 定 时 刻',1171,218,36,cream,ser)
+ line([[856,254],[1489,254]],paper,2)
+ for(let i=0;i<=4;i++){
+ let y=294+i*74,o=i>0&&zone('gate'+(i-1),1173,y,622,72),sel=i>0&&s.gate===i-1
+ if(sel||o)rect(853,y-35,639,70,sel?gold:teal)
+ let row=i===0?['车次','终点','发车','站台']:trains[i-1]
+ row.forEach((v,j)=>txt(v,932+j*160,y, i===0?23:36,sel?ink:i===0?gold:cream,i&&(j===0||j===2)?'Georgia':hei))
+ }
+ btn('go','发出拦截令',1171,670,404,77,true,34)
+}
+const delays=[17,67,30,59,39,24]
+function result(){
+ let a=t-s.res-delays[s.p],u=ease(a/21)
+ save();g.globalAlpha=.48*u;rect(0,0,W,H,dark);pop()
+ save(799,435+710*(1-u),-.023)
+ sheet(-644,-236,1288,472,cream)
+ frame(-630,-221,1260,442,ink,2)
+ let ids=[1,3,3,2,2,2]
+ pic(ids[s.p],-606,-194,470,273,3)
+ if(s.p===2)face(1,-312,-91,158,183)
+ if(s.p===4||s.p===5)face(0,-299,-92,145,187)
+ stamp(['旧 照 片','字 板 译 文','生 还','行 李 联','指 纹 吻 合','拦 截 成 功'][s.p],-380,149,35,-.037)
+ let h=['照片是彩排时拍的。','“ 我 在 道 具 箱 ”','箱子里是阿七。','直达青津，'+(s.v?'22:50':'22:35')+'。','沈白亲自来拿赎金。','列车没带走沈白。'][s.p]
+ textLeft(h,-94,-144,45,ink,kai)
+ let rows=[
+ ['公演换了弯月，照片里却挂着太阳。','警员在台下听见一声响。','一只传字筒滚了出来。'],
+ ['纸上没留姓名，筒身刻着「阿七」。','西站来电，戏班的行李刚刚过磅。','三只木箱，哪只要开？'],
+ ['“下午，师父让我戴上面具拍照。','  谢幕时，有人从背后把我塞进箱里。”','西站有人拿走了赎金，丢下一把碎纸。'],
+ ['行李随客走。取钱的人还在候车室。','七号柜上留下一枚油黑的拇指印。','送鉴定室，看看是谁的。'],
+ ['“被绑的人”，偏偏领走了自己的赎金。','西站有四班车马上要开。','你得给站警一份准确的拦截令。'],
+ ['钱还在箱子里。沈白供认拍完假照后，','他将阿七锁进道具箱，再从暗门溜走。','他瞒过了满座观众，没瞒过那轮太阳。']
+ ][s.p]
+ rows.forEach((row,i)=>textLeft(row,-94,-54+52*i,32,ink,kai))
+ if(a>21)btn('next',s.p===5?'翻开晨报':'继续追查',401,153,376,76,true,31)
+ pop()
+}
+function ending(){
+ let a=getAge()
+ pic(2,0,0,W,H);rect(0,0,W,H,'#061213b9');dustMotes()
+ let u=ease((a-16)/44)
+ save(788,410-900*(1-u),-.031+.011*sin(t*.034))
+ sheet(-593,-343,1186,693,cream)
+ frame(-571,-322,1142,653,ink)
+ txt('海  上  晨  报',1,-238,79,ink,ser)
+ txt('十二月九日',-457,-204,25,ink,ser)
+ txt('西站快讯',465,-204,25,ink,ser)
+ line([[-551,-168],[552,-168]],ink,7);line([[-551,-155],[552,-155]],ink,2)
+ pic(0,-548,-133,435,256,3)
+ txt('一张旧照，五千元赎金。',-334,164,28,ink,kai)
+ txt('魔术师自绑自赎',225,-72,66,ink,ser)
+ for(let [j,text] of ['西站昨夜扣下魔术师沈白。','学徒阿七脱险，失款全数追回。','金雀剧院称，明晚照常演出。','这次，阿七会用他自己的名字。'].entries())textLeft(text,-49,15+49*j,32,ink,kai)
+ txt('误判  '+s.err+' 次      ·      求助  '+s.tips+' 次      ·      六幕完',190,273,26,teal)
+ if(a>=80){
+ save(-306,255,.041);let z=1+1.25*(1-ease((a-80)/9));g.scale(z,z);stamp('案 卷 封 存',0,0,43);pop()
+ }
+ pop()
+ if(a===89)sound('stamp')
+ if(a>90){
+ btn('menu','返回封面',562,828,327,70,false,31)
+ btn('again','换一套机关重查',1026,828,470,73,true,31)
+ }
+}
+function pauseUI(){
+ rect(0,0,W,H,'#0b1619bf')
+ sheet(467,206,665,484,cream,.015)
+ clip(533,223)
+ txt('暂 停 查 案',800,275,44,ink,ser)
+ btn('pause','回到桌前',800,391,437,73,true,32)
+ btn('restart','重新开案',800,499,433,71)
+ btn('menu','返回封面',800,607,434,71)
+}
+function draw(){
+ buttons=[]
+ if(s.p===-1)title()
+ else if(s.p===6)ending()
+ else{
+ base()
+ save();let before=buttons.length
+ g.translate((1-ease(getAge()/20))*-890+(t-s.bad<19?sin((t-s.bad)*1.41)*11*(1-(t-s.bad)/19):0),0)
+ ;[paperPair,maskStage,freight,puzzle,lab,final][s.p]()
+ pop()
+ if(getAge()<12)buttons.length=before
+ if(s.res>=0){buttons=[];if(t-s.res>=delays[s.p])result()}
+ if(paused){buttons=[];pauseUI()}
+ }
+ rect(0,0,W,H,dust)
+ if(playback){rect(12,847,248,43,dark);txt('回放中   ·   ESC 退出',135,870,20,cream)}
+ if(s.x>=0&&s.x<=W&&s.y>=0&&s.y<=H){
+ let x=s.x,y=s.y,f=hit()
+ save(x,y)
+ if(s.hold){dot(0,0,20+2*sin(t*.13),null,cream,2);dot(0,0,6,red);dot(0,0,2,cream)}
+ else{save();shade(4);poly([[-3,-4],[-2,33],[9,23],[18,37],[24,33],[15,19],[28,16]],ink);pop()
+ poly([[0,0],[0,27],[9,18],[18,34],[21,33],[13,17],[24,15]],f?gold:cream)}
+ pop()
+ }
+}
+
+function demoTape(){
+ let a=[],px=285,py=759
+ function move(f,x,y,n=23){
+ for(let j=0;j<n;j++){let r=(1-cos(pi*(j+1)/n))*.5;a.push([f-n+1+j,'move',Math.round(px+(x-px)*r),Math.round(py+(y-py)*r)])}
+ px=x;py=y
+ }
+ function click(f,x,y,n){move(f,x,y,n);a.push([f+2,'press',x,y],[f+9,'release',x,y])}
+ function drag(f,x,y,u,v,d=42){move(f,x,y);a.push([f+3,'press',x,y]);move(f+7+d,u,v,d);a.push([f+17+d,'release',u,v])}
+ function next(f){click(f,1206,580)}
+ click(161,273,658)
+ move(282,998,338,47)
+ move(350,1033,465,54)
+ drag(415,310,342,1005,476,70)
+ next(748)
+ click(921,1000,698)
+ drag(1049,986,422,461,488,81)
+ next(1312)
+ move(1475,592,447)
+ move(1545,1154,455,56)
+ drag(1642,436,450,1178,451,62)
+ next(1968)
+ drag(2065,270,470,1332,460,55)
+ drag(2168,531,442,1065,470,45)
+ drag(2265,800,454,1332,440,43)
+ drag(2360,1065,466,1330,463,43)
+ next(2586)
+ click(2750,998,682)
+ click(2898,751,687)
+ click(2960,770,690)
+ click(3025,754,688)
+ click(3178,1317,220)
+ click(3337,1345,688)
+ next(3580)
+ move(3723,248,459)
+ move(3895,1174,368)
+ click(3960,1248,517)
+ click(4051,351,664)
+ click(4118,1150,671)
+ next(4380)
+ move(4508,1479,811,44)
+ a.push([4725,'up','KeyZ'])
+ return a
+}
+function step(list=[]){
+ if(playback){
+ if(list.some(a=>(a[0]==='down'&&a[1]==='Escape')||a[0]==='press')||t>=playback.frames){act('menu');list=[]}
+ else{list=[];while(playback.i<playback.trace.length&&playback.trace[playback.i][0]===t)list.push(playback.trace[playback.i++].slice(1))}
+ }
+ for(let a of list){
+ if(!playback&&!film&&!paused&&s.p>=0&&s.p<6&&!(a[0]==='down'&&(a[1]==='Escape'||a[1]==='KeyP'))&&!((a[0]==='press'||a[0]==='release')&&hit(a[1],a[2])==='pause'))trace.push([t,...a])
+ input(a)
+ }
+ if(!paused){t++;if(s.res>=0&&t-s.res===delays[s.p]+12)sound('stamp')}
+ draw()
+}
+function loop(time){
+ if(!last)last=time
+ acc+=Math.min(120,time-last)*.06;last=time
+ while(acc>=1){step(queued.splice(0));acc--}
+ requestAnimationFrame(loop)
+}
+const state=()=>({page:s.p,frame:t,variant:s.v,complete:s.res>=0,paused,playback:!!playback,selection:s.sel,hold:s.hold,mask:[s.mx,s.my,s.rot],order:s.order.slice(),person:s.pick,angle:s.angle,prints:s.prints,who:s.who,gate:s.gate,errors:s.err,help:s.tips,feedback:t<s.until?s.msg:'',buttons:buttons.map(b=>({...b}))})
+function pointer(k,e){
+ let r=C.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*W/r.width),y=Math.round((e.clientY-r.top)*H/r.height)
+ if(k==='move'&&queued.at(-1)?.[0]==='move')queued.pop()
+ queued.push([k,x,y])
+}
+async function boot(){
+ rect(0,0,W,H,dark);txt('金 雀 剧 院',800,450,42,cream,ser)
+ for(let k of ['cover','faces','scenes']){let a=new Image();a.src=k+'.webp';art[k]=a}
+ await Promise.all(Object.values(art).map(i=>i.decode()))
+ if(film){draw();window.showcase={step,state,demo:demoTape()};return}
+ if(location.search.includes('qa'))window.caseQA={state}
+ try{let d=JSON.parse(localStorage.getItem('paper.theatre.2'));if(Array.isArray(d?.recent?.trace)){recent=d.recent;won=d.won}}catch{}
+ C.oncontextmenu=e=>e.preventDefault()
+ C.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;C.setPointerCapture(e.pointerId);ac?.resume();pointer('press',e)}
+ C.onpointermove=e=>{if(e.isPrimary)pointer('move',e)}
+ C.onpointerup=e=>{if(e.isPrimary)pointer('release',e)}
+ C.onpointercancel=e=>{if(e.isPrimary)queued.push(['release',-50,-50])}
+ C.onpointerleave=()=>{if(!s.hold)queued.push(['move',-100,-100])}
+ window.onkeydown=e=>{if(!e.repeat)queued.push(['down',e.code])}
+ window.onblur=()=>{if(!paused&&!playback&&s.p>=0&&s.p<6&&s.res<0)queued.push(['down','Escape'])}
+ draw();requestAnimationFrame(loop)
+}
+boot().catch(e=>{console.error(e);txt('请完整解压后打开',800,530,28,cream)})
+</script></html>
